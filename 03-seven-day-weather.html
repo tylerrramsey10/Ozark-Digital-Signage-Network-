@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f4efe6"><title>7-Day Weather | ODSN</title>
+<style>
+:root{--paper:#f4efe6;--paper2:#eae3d6;--ink:#173f30;--muted:#607267;--gold:#a7774e;--line:rgba(23,63,48,.18);--white:#fffdf9}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--paper);color:var(--ink)}
+body{font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;padding:clamp(20px,3vw,42px)}
+.wrap{max-width:1100px;margin:0 auto}.eyebrow{font-size:12px;letter-spacing:.19em;text-transform:uppercase;font-weight:800;color:var(--gold)}
+h1{font:700 clamp(34px,5vw,64px)/1.05 Georgia,serif;letter-spacing:-.03em;margin:12px 0}
+.sub{color:var(--muted);font-size:clamp(15px,1.5vw,20px);line-height:1.5}
+.card{background:var(--white);border:1px solid rgba(23,63,48,.1);border-radius:22px;padding:clamp(22px,3vw,38px);margin-top:26px}
+.status{font-size:12px;color:var(--muted);margin-top:12px}.pill{display:inline-flex;border-radius:999px;background:var(--paper2);color:var(--gold);padding:8px 13px;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+.muted{color:var(--muted)}.line{border:0;border-top:1px solid var(--line);margin:25px 0}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body><main class="wrap">
+<div class="eyebrow">Mountain View · Arkansas · 72560</div><h1>The week ahead.</h1>
+<p class="sub">Seven days of local weather, at a glance.</p>
+<div class="card"><span class="pill">7-day forecast</span><div id="forecast" style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:12px;margin-top:25px">
+<div class="muted">Loading forecast…</div></div><div class="status" id="status">Checking weather service…</div></div>
+</main><script>
+const LAT=35.868,LON=-92.117,TZ='America/Chicago',KEY='odsn_week_weather_cache_v1';const $=x=>document.getElementById(x);
+function desc(c){if(c===0)return['Clear','☀'];if([1,2].includes(c))return['Partly cloudy','◒'];if(c===3)return['Cloudy','☁'];if([45,48].includes(c))return['Fog','≋'];if(c>=51&&c<=67)return['Rain','☂'];if(c>=71&&c<=86)return['Snow','❄'];if(c>=95)return['Storms','ϟ'];return['Changing','·']}
+function show(d,saved){if(!d?.daily?.time)return;let x=d.daily,box=$('forecast');box.innerHTML='';x.time.slice(0,7).forEach((date,i)=>{let day=new Date(date+'T12:00:00');let name=i===0?'Today':new Intl.DateTimeFormat('en-US',{weekday:'short'}).format(day);let info=desc(x.weather_code[i]);let el=document.createElement('div');el.style.cssText='background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:18px 9px;text-align:center;min-width:0';el.innerHTML=`<div style="font-size:13px;font-weight:800;color:var(--muted)">${name}</div><div style="font-size:32px;margin:16px 0">${info[1]}</div><div style="font-weight:800;font-size:17px">${Math.round(x.temperature_2m_max[i])}°</div><div style="font-size:13px;color:var(--muted);margin-top:5px">${Math.round(x.temperature_2m_min[i])}° low</div><div style="font-size:11px;color:var(--muted);margin-top:12px">${info[0]}</div>`;box.appendChild(el)});$('status').textContent=saved?'Offline mode · saved forecast may be outdated':'Live forecast · refreshed '+new Date().toLocaleTimeString()}
+async function load(){let old=null;try{old=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}if(old)show(old.data,true);if(!navigator.onLine){$('status').textContent=old?'Offline · showing saved 7-day forecast':'Offline · no saved forecast available';return}try{let u=`https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}&daily=weather_code,temperature_2m_max,temperature_2m_min&temperature_unit=fahrenheit&timezone=${TZ}&forecast_days=7`;let r=await fetch(u);if(!r.ok)throw Error();let d=await r.json();show(d,false);localStorage.setItem(KEY,JSON.stringify({data:d,savedAt:Date.now()}))}catch(e){$('status').textContent=old?'Could not refresh · saved forecast shown':'Weather service unavailable · check connection'}}
+load();setInterval(load,30*60*1000);window.addEventListener('online',load);
+</script></body></html>

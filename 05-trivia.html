@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f4efe6"><title>Community Trivia | ODSN</title>
+<style>
+:root{--paper:#f4efe6;--paper2:#eae3d6;--ink:#173f30;--muted:#607267;--gold:#a7774e;--line:rgba(23,63,48,.18);--white:#fffdf9}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--paper);color:var(--ink)}
+body{font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;padding:clamp(20px,3vw,42px)}
+.wrap{max-width:1100px;margin:0 auto}.eyebrow{font-size:12px;letter-spacing:.19em;text-transform:uppercase;font-weight:800;color:var(--gold)}
+h1{font:700 clamp(34px,5vw,64px)/1.05 Georgia,serif;letter-spacing:-.03em;margin:12px 0}
+.sub{color:var(--muted);font-size:clamp(15px,1.5vw,20px);line-height:1.5}
+.card{background:var(--white);border:1px solid rgba(23,63,48,.1);border-radius:22px;padding:clamp(22px,3vw,38px);margin-top:26px}
+.status{font-size:12px;color:var(--muted);margin-top:12px}.pill{display:inline-flex;border-radius:999px;background:var(--paper2);color:var(--gold);padding:8px 13px;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+.muted{color:var(--muted)}.line{border:0;border-top:1px solid var(--line);margin:25px 0}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body><main class="wrap">
+<div class="eyebrow">A little fun for the community</div><h1>Take a quick trivia break.</h1>
+<p class="sub">Think you know it? Choose an answer and see how you did.</p>
+<div class="card"><span class="pill" id="number">Question 1</span><div id="question" style="font:700 clamp(27px,4vw,48px)/1.2 Georgia,serif;margin:24px 0">Loading a question…</div>
+<div id="answers" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px"></div>
+<div id="feedback" class="sub" style="margin-top:22px;min-height:30px" aria-live="polite"></div>
+<button id="next" style="display:none;margin-top:16px;border:0;border-radius:999px;background:var(--ink);color:white;padding:13px 20px;font-weight:750;cursor:pointer">Next question →</button>
+</div>
+</main><script>
+const QUESTIONS=[
+{q:'What is the largest planet in our solar system?',a:['Earth','Jupiter','Saturn','Neptune'],c:1,why:'Jupiter is the largest planet in our solar system.'},
+{q:'Which instrument has 88 keys on a standard modern version?',a:['Violin','Trumpet','Piano','Flute'],c:2,why:'A standard modern piano has 88 keys.'},
+{q:'What is the process called when plants use sunlight to make food?',a:['Evaporation','Photosynthesis','Condensation','Pollination'],c:1,why:'Photosynthesis converts light energy into chemical energy.'},
+{q:'How many sides does a hexagon have?',a:['Five','Six','Seven','Eight'],c:1,why:'A hexagon has six sides.'},
+{q:'Which ocean is the largest?',a:['Atlantic','Indian','Arctic','Pacific'],c:3,why:'The Pacific Ocean is the largest ocean.'},
+{q:'What is the capital of Arkansas?',a:['Fayetteville','Jonesboro','Little Rock','Mountain View'],c:2,why:'Little Rock is the capital of Arkansas.'},
+{q:'Which animal is known for building dams?',a:['Beaver','Otter','Fox','Raccoon'],c:0,why:'Beavers build dams using branches, mud, and other materials.'},
+{q:'Which galaxy contains our solar system?',a:['Andromeda','Milky Way','Whirlpool','Sombrero'],c:1,why:'Our solar system is part of the Milky Way galaxy.'},
+{q:'How many colors are traditionally named in a rainbow?',a:['Five','Six','Seven','Eight'],c:2,why:'The traditional list names seven colors.'},
+{q:'What is the hardest naturally occurring mineral?',a:['Quartz','Diamond','Granite','Iron'],c:1,why:'Diamond is the hardest naturally occurring mineral on the Mohs scale.'}
+];
+let index=Math.floor(Math.random()*QUESTIONS.length),answered=false;const $=x=>document.getElementById(x);
+function draw(){let q=QUESTIONS[index];answered=false;$('number').textContent=`Question ${index+1} of ${QUESTIONS.length}`;$('question').textContent=q.q;$('feedback').textContent='';$('next').style.display='none';let box=$('answers');box.innerHTML='';q.a.forEach((a,i)=>{let b=document.createElement('button');b.textContent=String.fromCharCode(65+i)+'.  '+a;b.style.cssText='text-align:left;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:18px;color:var(--ink);font:650 16px inherit;cursor:pointer;min-height:58px';b.addEventListener('click',()=>choose(i));box.appendChild(b)})}
+function choose(i){if(answered)return;answered=true;let q=QUESTIONS[index];[...$('answers').children].forEach((b,n)=>{b.disabled=true;b.style.cursor='default';if(n===q.c){b.style.background='#e2ebdf';b.style.borderColor='#9ab394'}else if(n===i){b.style.background='#f1e1d7';b.style.borderColor='#c99b7d'}});$('feedback').textContent=(i===q.c?'Correct! ':'Good try! ')+q.why;$('next').style.display='inline-block'}
+$('next').addEventListener('click',()=>{index=(index+1)%QUESTIONS.length;draw()});draw();
+</script></body></html>

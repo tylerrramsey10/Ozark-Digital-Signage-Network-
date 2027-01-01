@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f4efe6"><title>On This Day in History | ODSN</title>
+<style>
+:root{--paper:#f4efe6;--paper2:#eae3d6;--ink:#173f30;--muted:#607267;--gold:#a7774e;--line:rgba(23,63,48,.18);--white:#fffdf9}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--paper);color:var(--ink)}
+body{font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;padding:clamp(20px,3vw,42px)}
+.wrap{max-width:1100px;margin:0 auto}.eyebrow{font-size:12px;letter-spacing:.19em;text-transform:uppercase;font-weight:800;color:var(--gold)}
+h1{font:700 clamp(34px,5vw,64px)/1.05 Georgia,serif;letter-spacing:-.03em;margin:12px 0}
+.sub{color:var(--muted);font-size:clamp(15px,1.5vw,20px);line-height:1.5}
+.card{background:var(--white);border:1px solid rgba(23,63,48,.1);border-radius:22px;padding:clamp(22px,3vw,38px);margin-top:26px}
+.status{font-size:12px;color:var(--muted);margin-top:12px}.pill{display:inline-flex;border-radius:999px;background:var(--paper2);color:var(--gold);padding:8px 13px;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+.muted{color:var(--muted)}.line{border:0;border-top:1px solid var(--line);margin:25px 0}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body><main class="wrap">
+<div class="eyebrow">A moment from the past</div><h1>On this day in history.</h1>
+<p class="sub" id="dateLine">A few noteworthy events from this date.</p>
+<div class="card"><span class="pill">Today in history</span><div id="events" style="margin-top:18px"><div class="sub">Loading historical events…</div></div><div class="status" id="status">Checking the history feed…</div></div>
+</main><script>
+const KEY='odsn_history_cache_v1';const $=x=>document.getElementById(x);
+const FALLBACK={
+'12-31':[{year:'1600',text:'The British East India Company was chartered.'},{year:'1879',text:'Thomas Edison publicly demonstrated his incandescent lighting system.'},{year:'1999',text:'The Panama Canal was formally handed over to Panama.'}],
+'01-01':[{year:'1863',text:'The Emancipation Proclamation took effect in the United States.'},{year:'1892',text:'Ellis Island began receiving immigrants arriving in New York Harbor.'},{year:'2002',text:'Euro banknotes and coins entered circulation in many European countries.'}],
+'07-04':[{year:'1776',text:'The Declaration of Independence was adopted by the Continental Congress.'},{year:'1826',text:'John Adams and Thomas Jefferson died on the same day.'},{year:'1960',text:'The 50-star flag of the United States was officially adopted.'}],
+'11-11':[{year:'1918',text:'The armistice ending major fighting in World War I took effect.'},{year:'1921',text:'The Tomb of the Unknown Soldier was dedicated at Arlington National Cemetery.'}]
+};
+function key(){let p=new Intl.DateTimeFormat('en-US',{timeZone:'America/Chicago',month:'2-digit',day:'2-digit'}).formatToParts(new Date());return p.find(x=>x.type==='month').value+'-'+p.find(x=>x.type==='day').value}
+function render(items,saved){let box=$('events');box.innerHTML='';if(!items?.length){box.innerHTML='<div class="sub">Historical events are temporarily unavailable. This page will try again when a connection returns.</div>';return}items.slice(0,5).forEach(e=>{let row=document.createElement('div');row.style.cssText='display:grid;grid-template-columns:90px 1fr;gap:18px;padding:17px 0;border-bottom:1px solid var(--line)';let y=document.createElement('div');y.style.cssText='font:700 25px Georgia,serif;color:var(--gold)';y.textContent=e.year;let t=document.createElement('div');t.style.cssText='font-size:clamp(16px,1.8vw,21px);line-height:1.45';t.textContent=e.text;row.append(y,t);box.appendChild(row)});$('status').textContent=saved?'Saved events · offline mode':'Source: Wikimedia On This Day'}
+async function load(){let k=key();$('dateLine').textContent=new Intl.DateTimeFormat('en-US',{weekday:'long',month:'long',day:'numeric',timeZone:'America/Chicago'}).format(new Date());let old=null;try{old=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}if(old?.key===k)render(old.events,true);if(!navigator.onLine){if(!old||old.key!==k)render(FALLBACK[k]||[],true);$('status').textContent='Offline · showing saved or built-in events';return}try{let [m,d]=k.split('-');let r=await fetch(`https://api.wikimedia.org/feed/v1/wikipedia/en/onthisday/events/${Number(m)}/${Number(d)}`,{headers:{Accept:'application/json'}});if(!r.ok)throw Error();let data=await r.json();let events=(data.events||[]).slice(0,5).map(e=>({year:String(e.year),text:e.text}));if(!events.length)throw Error();render(events,false);localStorage.setItem(KEY,JSON.stringify({key:k,events,savedAt:Date.now()}))}catch(e){if(old?.key===k)render(old.events,true);else render(FALLBACK[k]||[],true);$('status').textContent=(old?.key===k||FALLBACK[k])?'Live feed unavailable · showing saved / built-in events':'Live feed unavailable · no saved events for this date'}}
+load();setInterval(load,60*60*1000);window.addEventListener('online',load);
+</script></body></html>
